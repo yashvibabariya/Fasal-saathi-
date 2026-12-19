@@ -1,3 +1,4 @@
+Here is the updated index.html with the Live Weather Information section (HTML, CSS, coordinates, weather labels, and API JavaScript) completely removed, while keeping everything else—including Soil & Fertiliser Recommendations, Government Agriculture Schemes, the crop problem guide, KVK finder, and safe use guide—exact and intact in all 3 languages.
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -48,6 +49,12 @@ details.acc{background:var(--card);border:2px solid var(--line);border-radius:10
 details.acc summary{cursor:pointer;font-weight:700;padding:14px 0;color:var(--navy);list-style-position:inside}
 details.acc ul{padding-left:20px;margin:0 0 14px}
 details.acc li{margin-bottom:10px}
+/* New sections styles */
+.scheme-link{display:inline-block;margin-top:6px;padding:6px 14px;background:var(--green);color:#fff;text-decoration:none;border-radius:6px;font-weight:600;font-size:.9rem}
+.soil-box{background:var(--card);border:2px solid var(--line);border-left:6px solid var(--green);border-radius:10px;padding:16px 18px}
+.soil-box h3{font-family:"Baloo 2","Noto Sans Devanagari","Noto Sans Gujarati",sans-serif;margin:0 0 8px;color:var(--navy);font-size:1.25rem}
+.soil-box p{margin:0 0 8px}
+.soil-box p:last-child{margin-bottom:0}
 [hidden]{display:none}
 </style>
 </head>
@@ -62,6 +69,15 @@ details.acc li{margin-bottom:10px}
 <h2 id="h1t"></h2><div class="grid crops" id="crops"></div>
 <div id="step2" hidden><h2 id="h2t"></h2><div class="grid syms" id="syms"></div></div>
 <div id="res" hidden></div>
+
+<!-- Soil & Fertiliser Recommendations -->
+<h2 id="soilt"></h2>
+<div id="soilbox" class="soil-box"></div>
+
+<!-- Government Agriculture Schemes -->
+<h2 id="schmt"></h2>
+<div id="schemes"></div>
+
 <h2 id="govt"></h2><ul class="gov" id="gov"></ul>
 <h2 id="kvkt"></h2>
 <select id="kvks" aria-label="District"></select>
@@ -166,6 +182,7 @@ DATA.push(
  t:["Grow resistant varieties|Treat seed only as your KVK advises|Uproot and burn infected plants early","प्रतिरोधी किस्में उगाएँ|बीज उपचार केवल KVK की सलाह से करें|संक्रमित पौधे जल्दी उखाड़कर जला दें","રોગ સામે ટકે તેવી જાતો વાવો|બીજ માવજત ફક્ત KVK ની સલાહ મુજબ કરો|ચેપવાળા છોડ વહેલા ઉખેડીને બાળી નાખો"]}]}
 );
 const KVK=[["Ahmedabad", "અમદાવાદ", "Arnej, Ta. Dholka"], ["Amreli", "અમરેલી", "Keria Road"], ["Banaskantha", "બનાસકાંઠા", "Deesa"], ["Bharuch", "ભરૂચ", "Chaswad, Ta. Valia"], ["Bhavnagar", "ભાવનગર", "Sansora"], ["Dahod", "દાહોદ", "Devgadh Baria"], ["Dang", "ડાંગ", "Waghai"], ["Gandhinagar", "ગાંધીનગર", "Randheja"], ["Jamnagar", "જામનગર", "Air Force Road"], ["Kheda", "ખેડા", "Dethali"], ["Kutch", "કચ્છ", "Kukma, Bhuj"], ["Mehsana", "મહેસાણા", "Kherva"], ["Morbi", "મોરબી", "Morbi"], ["Narmada", "નર્મદા", "Dediyapada"], ["Panchmahal", "પંચમહાલ", "Vejalpur (Godhra)"], ["Porbandar", "પોરબંદર", "Khapat"], ["Rajkot", "રાજકોટ", "Targhadia, or Dhoraji (Pipalia)"], ["Sabarkantha", "સાબરકાંઠા", "Khedbrahma"], ["Surat", "સુરત", "Athwaline"], ["Surendranagar", "સુરેન્દ્રનગર", "Nanakanthasar, Ta. Chotila"], ["Tapi", "તાપી", "Vyara"], ["Vadodara", "વડોદરા", "Vadodara"], ["Valsad", "વલસાડ", "Valsad (Ambheti)"]];
+
 const X={
 kvkT:["Find your nearest KVK","अपना नजदीकी KVK खोजें","તમારું નજીકનું KVK શોધો"],
 kvkP:["Choose your district","अपना जिला चुनें","તમારો જિલ્લો પસંદ કરો"],
@@ -173,7 +190,92 @@ kvkL:["Your KVK:","आपका KVK:","તમારું KVK:"],
 kvkN:["Not listed? Call Kisan Call Centre 1800-180-1551 and ask for your nearest KVK. Check the exact address with them before you travel.","सूची में नहीं है? किसान कॉल सेंटर 1800-180-1551 पर कॉल करें और नजदीकी KVK पूछें। जाने से पहले सही पता पूछ लें।","યાદીમાં નથી? કિસાન કોલ સેન્ટર 1800-180-1551 પર ફોન કરી નજીકનું KVK પૂછો. જતા પહેલાં સાચું સરનામું પૂછી લો."],
 guide:["Safe use guide","सुरक्षित उपयोग गाइड","સુરક્ષિત ઉપયોગ માર્ગદર્શિકા"],
 pT:["Chemical pesticides: why, when and how","रासायनिक कीटनाशक: क्यों, कब और कैसे","રાસાયણિક જંતુનાશક: શા માટે, ક્યારે અને કેવી રીતે"],
-fT:["Fertiliser (khatar): why, when and how","खाद-उर्वरक: क्यों, कब और कैसे","ખાતર: શા માટે, ક્યારે અને કેવી રીતે"]};
+fT:["Fertiliser (khatar): why, when and how","खाद-उर्वरक: क्यों, कब और कैसे","ખાતર: શા માટે, ક્યારે અને કેવી રીતે"],
+soilT:["Soil & Fertiliser Recommendations","मिट्टी और खाद की सिफारिशें","જમીન અને ખાતરની ભલામણો"],
+soilEmpty:["Select a crop above to see tailored soil type, nutrient guidance, and Soil Health Card tips.","उपयुक्त मिट्टी के प्रकार, पोषक तत्व मार्गदर्शन और मृदा स्वास्थ्य कार्ड सुझाव देखने के लिए ऊपर कोई फसल चुनें।","જમીનનો પ્રકાર, પોષક તત્વોનું માર્ગદર્શન અને સોઇલ હેલ્થ કાર્ડ ટિપ્સ જોવા માટે ઉપર કોઈ પાક પસંદ કરો."],
+soilL:["Best soil:","उपयुक्त मिट्टी:","શ્રેષ્ઠ જમીન:"],
+nutL:["Nutrient & fertiliser guidance:","पोषक तत्व और खाद मार्गदर्शन:","પોષક તત્વો અને ખાતર માર્ગદર્શન:"],
+shcL:["Soil Health Card tip:","मृदा स्वास्थ्य कार्ड सुझाव:","સોઇલ હેલ્થ કાર્ડ ટિપ:"],
+schmT:["Government Agriculture Schemes","सरकारी कृषि योजनाएँ","સરકારી કૃષિ યોજનાઓ"],
+applyBtn:["Official Link","आधिकारिक लिंक","સત્તાવાર લિંક"]
+};
+
+const SOIL_DATA=[
+{
+  soil:["Deep black cotton soil (regur) with good drainage; pH 6.0–7.5","अच्छी जल निकासी वाली गहरी काली मिट्टी; pH 6.0–7.5","સારા નિકાસવાળી ઊંડી કાળી જમીન; pH 6.0–7.5"],
+  nut:["Apply Farmyard Manure (FYM) before sowing. Split Nitrogen (N) in 2–3 doses; apply Phosphorus (P) and Potash (K) as basal dose.","बुवाई से पहले गोबर की खाद डालें। नाइट्रोजन (N) 2–3 भागों में दें; फास्फोरस (P) और पोटाश (K) आधार खुराक में दें।","વાવણી પહેલાં છાણિયું ખાતર આપો. નાઇટ્રોજન (N) 2–3 ભાગમાં આપો; ફોસ્ફરસ (P) અને પોટાશ (K) પાયામાં આપો."],
+  shc:["Check Zinc and Sulphur levels on your Soil Health Card; deficiency lowers boll size.","अपने मृदा स्वास्थ्य कार्ड में जिंक और सल्फर का स्तर जाँचें; कमी से टिंडों का आकार घटता है।","તમારા સોઇલ હેલ્થ કાર્ડમાં ઝિંક અને સલ્ફરનું પ્રમાણ તપાસો; તેની ઉણપથી જીંડવાનું કદ ઘટે છે."]
+},
+{
+  soil:["Well-drained sandy loam or light black soil; pH 6.0–7.0","अच्छी जल निकासी वाली बलुई दोमट या हल्की काली मिट्टी; pH 6.0–7.0","સારા નિકાસવાળી ગોરાડુ કે હળવી કાળી જમીન; pH 6.0–7.0"],
+  nut:["Needs less Nitrogen due to root nodules. Apply Phosphorus, Potash, and Gypsum at flowering for strong pods.","जड़ों की गाँठों के कारण कम नाइट्रोजन चाहिए। मजबूत फलियों के लिए फूल आते समय फास्फोरस, पोटाश और जिप्सम दें।","મૂળની ગાંઠોને કારણે ઓછો નાઇટ્રોજન જોઈએ. મજબૂત શિંગ માટે ફૂલ અવસ્થાએ ફોસ્ફરસ, પોટાશ અને જીપ્સમ આપો."],
+  shc:["Test for Calcium, Sulphur, and Boron; these directly improve oil content and pod filling.","कैल्शियम, सल्फर और बोरॉन की जाँच कराएँ; ये तेल की मात्रा और दाने भरने में सुधार करते हैं।","કેલ્શિયમ, સલ્ફર અને બોરોનની ચકાસણી કરાવો; તે તેલના ટકા અને દાણા ભરવામાં વધારો કરે છે."]
+},
+{
+  soil:["Fertile loamy soil rich in organic matter; pH 6.0–6.8","जैविक खाद से भरपूर उपजाऊ दोमट मिट्टी; pH 6.0–6.8","સેન્દ્રિય તત્વોથી ભરપૂર ફળદ્રુપ ગોરાડુ જમીન; pH 6.0–6.8"],
+  nut:["Mix compost heavily before transplanting. Apply balanced NPK in splits along with micronutrients.","रोपाई से पहले अच्छी मात्रा में कम्पोस्ट मिलाएँ। सूक्ष्म पोषक तत्वों के साथ संतुलित NPK हिस्सों में दें।","રોપણી પહેલાં ભરપૂર કમ્પોસ્ટ ભેળવો. સૂક્ષ્મ પોષક તત્વો સાથે સંતુલિત NPK ભાગમાં આપો."],
+  shc:["Check Calcium to prevent blossom end rot and monitor soil pH to ensure nutrient uptake.","फल के सिरे की सड़न रोकने के लिए कैल्शियम और पोषक अवशोषण के लिए pH की जाँच करें।","ફળના છેડાનો સડો રોકવા કેલ્શિયમ અને પોષક તત્વોના શોષણ માટે pH તપાસો."]
+},
+{
+  soil:["Deep, well-drained sandy loam to medium black soil; pH 6.0–7.5","गहरी, अच्छी जल निकासी वाली बलुई दोमट से मध्यम काली मिट्टी; pH 6.0–7.5","ઊંડી, સારા નિકાસવાળી ગોરાડુથી મધ્યમ કાળી જમીન; pH 6.0–7.5"],
+  nut:["Apply half Nitrogen and full Phosphorus at sowing; top-dress remaining Nitrogen 30–40 days after sowing.","बुवाई पर आधा नाइट्रोजन और पूरा फास्फोरस दें; बाकी नाइट्रोजन 30–40 दिन बाद दें।","વાવણી સમયે અડધો નાઇટ્રોજન અને પૂરો ફોસ્ફરસ આપો; બાકીનો નાઇટ્રોજન 30–40 દિવસે આપો."],
+  shc:["Check organic carbon; adding compost significantly boosts castor yield in dry areas.","जैविक कार्बन जाँचें; सूखे क्षेत्रों में कम्पोस्ट डालने से अरंडी की पैदावार बढ़ती है।","સેન્દ્રિય કાર્બન તપાસો; સૂકા વિસ્તારોમાં કમ્પોસ્ટ નાખવાથી એરંડાનું ઉત્પાદન વધે છે."]
+},
+{
+  soil:["Fertile clay loam or medium black soil; pH 6.5–7.5","उपजाऊ चिकनी दोमट या मध्यम काली मिट्टी; pH 6.5–7.5","ફળદ્રુપ કાળી કે મધ્યમ ગોરાડુ જમીન; pH 6.5–7.5"],
+  nut:["Apply Phosphorus and Potash at sowing. Give Nitrogen in two splits (crown root initiation & tillering stage).","बुवाई पर फास्फोरस और पोटाश दें। नाइट्रोजन दो बार में (ताज मूल और कल्ले निकलते समय) दें।","વાવણી વખતે ફોસ્ફરસ અને પોટાશ આપો. નાઇટ્રોજન બે ભાગમાં (મૂળ ફૂટતી વખતે અને પીલા વખતે) આપો."],
+  shc:["Check Zinc availability; avoid excess Nitrogen which invites rust and aphids.","जिंक की उपलब्धता जाँचें; ज्यादा नाइट्रोजन से बचें क्योंकि इससे रतुआ और माहू बढ़ते हैं।","ઝિંકની ઉપલબ્ધતા તપાસો; વધુ નાઇટ્રોજન ટાળો કારણ કે તેનાથી ગેરુ અને મોલો વધે છે."]
+},
+{
+  soil:["Well-drained sandy loam soil; avoid saline or waterlogged land; pH 6.5–7.5","अच्छी जल निकासी वाली बलुई दोमट मिट्टी; लवणीय व जलभराव वाली भूमि से बचें","સારા નિકાસવાળી ગોરાડુ જમીન; ક્ષારીય કે પાણી ભરાતી જમીન ટાળો; pH 6.5–7.5"],
+  nut:["Cumin needs light fertilisation. Apply well-rotted FYM and a modest basal dose of Nitrogen and Phosphorus.","जीरे को हल्की खाद चाहिए। सड़ी गोबर की खाद और कम मात्रा में नाइट्रोजन व फास्फोरस दें।","જીરાને હળવું ખાતર જોઈએ. સડેલું છાણિયું ખાતર અને માપસર નાઇટ્રોજન-ફોસ્ફરસ આપો."],
+  shc:["High soil salinity or excess Nitrogen increases blight risk; test EC and pH first.","मिट्टी में अधिक लवणता या ज्यादा नाइट्रोजन से झुलसा का खतरा बढ़ता है; पहले EC और pH जाँचें।","જમીનમાં વધુ ક્ષાર કે વધુ નાઇટ્રોજનથી બ્લાઇટનું જોખમ વધે છે; પહેલા EC અને pH તપાસો."]
+},
+{
+  soil:["Friable sandy loam rich in organic matter; pH 6.0–7.0","जैविक पदार्थों से भरपूर भुरभुरी बलुई दोमट मिट्टी; pH 6.0–7.0","સેન્દ્રિય તત્વોથી ભરપૂર ભરભરી ગોરાડુ જમીન; pH 6.0–7.0"],
+  nut:["Use well-decomposed compost. Apply Sulphur and split Nitrogen for better bulb size and storage life.","अच्छी तरह सड़ी कम्पोस्ट डालें। बेहतर आकार और भंडारण के लिए सल्फर व हिस्सों में नाइट्रोजन दें।","સારી રીતે સડેલું કમ્પોસ્ટ વાપરો. સારા કદ અને સંગ્રહ માટે સલ્ફર અને ભાગમાં નાઇટ્રોજન આપો."],
+  shc:["Monitor Sulphur and Potash levels closely; they directly improve onion pungency and shelf life.","सल्फर और पोटाश का स्तर जाँचें; ये प्याज के तीखेपन और टिकने की क्षमता को बढ़ाते हैं।","સલ્ફર અને પોટાશનું પ્રમાણ તપાસો; તે ડુંગળીની તીખાશ અને ટકાઉપણું વધારે છે."]
+},
+{
+  soil:["Well-drained loamy or black cotton soil; pH 6.0–7.0","अच्छी जल निकासी वाली दोमट या काली मिट्टी; pH 6.0–7.0","સારા નિકાસવાળી ગોરાડુ કે કાળી જમીન; pH 6.0–7.0"],
+  nut:["Apply FYM before planting. Give balanced NPK with extra Potash during flowering for shiny, healthy fruits.","रोपाई से पहले गोबर की खाद दें। चमकदार व स्वस्थ फलों के लिए फूल आते समय पोटाश के साथ संतुलित NPK दें।","રોપણી પહેલાં છાણિયું ખાતર આપો. ચમકદાર અને તંદુરસ્ત ફળ માટે ફૂલ સમયે પોટાશ સાથે સંતુલિત NPK આપો."],
+  shc:["Check Magnesium and Calcium if leaves curl or turn pale between veins.","पत्तियाँ मुड़ें या नसों के बीच पीलापन हो तो मैग्नीशियम और कैल्शियम की जाँच करें।","પાન વળે કે નસો વચ્ચે પીળાશ હોય તો મેગ્નેશિયમ અને કેલ્શિયમ તપાસો."]
+},
+{
+  soil:["Light, well-drained sandy or sandy loam soil; pH 6.5–7.8","हल्की, अच्छी जल निकासी वाली बलुई या बलुई दोमट मिट्टी; pH 6.5–7.8","હળવી, સારા નિકાસવાળી રેતાળ કે ગોરાડુ જમીન; pH 6.5–7.8"],
+  nut:["Apply FYM in summer ploughing. Split Nitrogen: half at sowing and half 30 days later.","गर्मी की जुताई में गोबर की खाद डालें। नाइट्रोजन आधा बुवाई पर और आधा 30 दिन बाद दें।","ઉનાળાની ખેડમાં છાણિયું ખાતર આપો. નાઇટ્રોજન અડધો વાવણી સમયે અને અડધો 30 દિવસે આપો."],
+  shc:["Test for Zinc and Iron in sandy soils to improve grain filling and drought tolerance.","रेतीली मिट्टी में दाने भरने और सूखा सहनशक्ति के लिए जिंक और आयरन की जाँच कराएँ।","રેતાળ જમીનમાં દાણા ભરવા અને દુષ્કાળ સહનશક્તિ માટે ઝિંક અને આયર્ન તપાસો."]
+}
+];
+
+const SCHEMES=[
+{
+  t:["PM-KISAN Samman Nidhi (Central)","पीएम-किसान सम्मान निधि (केंद्र)","પીએમ-કિસાન સન્માન નિધિ (કેન્દ્ર)"],
+  d:["Provides ₹6,000 per year in 3 equal instalments directly into the bank account of eligible landholding farmer families.","पात्र किसान परिवारों के बैंक खाते में 3 बराबर किस्तों में सालाना ₹6,000 की सीधी आर्थिक मदद।","પાત્ર જમીનધારક ખેડૂત પરિવારોના બેંક ખાતામાં 3 સમાન હપ્તામાં વાર્ષિક ₹6,000 ની સીધી સહાય."],
+  url:"https://pmkisan.gov.in/"
+},
+{
+  t:["i-Khedut Portal (Gujarat)","आई-खेडूत पोर्टल (गुजरात)","આઈ-ખેડૂત પોર્ટલ (ગુજરાત)"],
+  d:["Gujarat government's single portal for subsidies on farm equipment, drip irrigation, tractors, seeds, and horticulture.","खेती के औजार, ड्रिप सिंचाई, ट्रैक्टर, बीज और बागवानी पर सब्सिडी के लिए गुजरात सरकार का एकल पोर्टल।","ખેતીના ઓજારો, ટપક સિંચાઈ, ટ્રેક્ટર, બિયારણ અને બાગાયતની સબસિડી માટે ગુજરાત સરકારનું એકલ પોર્ટલ."],
+  url:"https://ikhedut.gujarat.gov.in/"
+},
+{
+  t:["Pradhan Mantri Fasal Bima Yojana (PMFBY)","प्रधानमंत्री फसल बीमा योजना (PMFBY)","પ્રધાનમંત્રી પાક વીમા યોજના (PMFBY)"],
+  d:["Crop insurance against drought, floods, pests, and unseasonal rain. Farmers pay a low premium (2% Kharif, 1.5% Rabi).","सूखा, बाढ़, कीट और बेमौसम बारिश से फसल बीमा। किसानों को कम प्रीमियम (खरीफ 2%, रबी 1.5%) देना होता है।","દુષ્કાળ, પૂર, જીવાત અને કમોસમી વરસાદ સામે પાક વીમો. ખેડૂતોએ ઓછું પ્રીમિયમ (ખરીફ 2%, રબી 1.5%) ભરવાનું હોય છે."],
+  url:"https://pmfby.gov.in/"
+},
+{
+  t:["Kisan Credit Card (KCC)","किसान क्रेडिट कार्ड (KCC)","કિસાન ક્રેડિટ કાર્ડ (KCC)"],
+  d:["Short-term agricultural loans at subsidized interest rates for seeds, fertilisers, pesticides, and harvest expenses.","बीज, खाद, कीटनाशक और कटाई खर्च के लिए रियायती ब्याज दर पर अल्पकालिक कृषि ऋण।","બિયારણ, ખાતર, દવા અને લણણી ખર્ચ માટે રાહત દરે ટૂંકા ગાળાની કૃષિ લોન."],
+  url:"https://www.myscheme.gov.in/schemes/kcc"
+},
+{
+  t:["Soil Health Card Scheme (Central)","मृदा स्वास्थ्य कार्ड योजना (केंद्र)","સોઇલ હેલ્થ કાર્ડ યોજના (કેન્દ્ર)"],
+  d:["Free soil testing report every 2 years with crop-wise fertiliser recommendations to cut costs and boost soil health.","लागत कम करने और मिट्टी सुधारने के लिए हर 2 साल में मुफ्त मिट्टी जाँच और फसल अनुसार खाद सिफारिश।","ખર્ચ ઘટાડવા અને જમીન સુધારવા દર 2 વર્ષે મફત જમીન ચકાસણી અને પાક મુજબ ખાતર ભલામણ."],
+  url:"https://soilhealth.dac.gov.in/"
+}
+];
+
 const PEST=[
 ["Why: Use a chemical only when pests or disease are spreading and simple steps (traps, neem, removing plants) are not enough. Chemicals also kill helpful insects and can make pests resistant.","क्यों: रसायन तभी इस्तेमाल करें जब कीट या रोग फैल रहा हो और सरल उपाय (जाल, नीम, पौधे हटाना) काफी न हों। रसायन मित्र कीटों को भी मारते हैं और कीटों में प्रतिरोध बना सकते हैं।","શા માટે: જ્યારે જીવાત કે રોગ ફેલાતો હોય અને સરળ ઉપાયો (પિંજર, લીમડો, છોડ કાઢવા) પૂરતા ન હોય ત્યારે જ દવા વાપરો. દવા મિત્ર કીટકોને પણ મારે છે અને જીવાતમાં પ્રતિકારકતા લાવી શકે છે."],
 ["When: Spray in the early morning or evening, when it is calm. Do not spray in strong wind, rain or hot midday sun. Stop spraying before harvest as the label's waiting period says.","कब: सुबह जल्दी या शाम को, जब हवा शांत हो, छिड़काव करें। तेज हवा, बारिश या दोपहर की तेज धूप में न करें। कटाई से पहले लेबल पर लिखे प्रतीक्षा-काल के अनुसार छिड़काव बंद करें।","ક્યારે: વહેલી સવારે કે સાંજે, જ્યારે પવન શાંત હોય ત્યારે છંટકાવ કરો. તેજ પવન, વરસાદ કે બપોરના તડકામાં ન કરો. લણણી પહેલાં લેબલ પર લખેલા પ્રતીક્ષા સમય મુજબ છંટકાવ બંધ કરો."],
@@ -187,14 +289,39 @@ const FERT=[
 ["When: Give the base dose at sowing and the rest in parts at key growth stages. Apply when the soil has moisture, and not just before heavy rain, which washes it away.","कब: बुवाई के समय आधार खुराक दें और बाकी मुख्य वृद्धि अवस्थाओं में हिस्सों में दें। मिट्टी में नमी हो तब डालें, भारी बारिश से ठीक पहले नहीं, क्योंकि वह बह जाती है।","ક્યારે: વાવણી વખતે પાયાનો ખાતરનો ડોઝ આપો અને બાકીનું મુખ્ય વૃદ્ધિ તબક્કે ભાગમાં આપો. જમીનમાં ભેજ હોય ત્યારે આપો, ભારે વરસાદ પહેલાં નહીં, કારણ કે તે વહી જાય છે."],
 ["How: Mix compost or farmyard manure with chemical fertiliser to keep the soil healthy. Place fertiliser near the roots, not on the leaves or touching the seed.","कैसे: मिट्टी स्वस्थ रखने के लिए कम्पोस्ट या गोबर की खाद को रासायनिक खाद के साथ मिलाएँ। खाद जड़ के पास डालें, पत्तियों पर या बीज से सटाकर नहीं।","કેવી રીતે: જમીન તંદુરસ્ત રાખવા કમ્પોસ્ટ કે છાણિયું ખાતર રાસાયણિક ખાતર સાથે ભેળવો. ખાતર મૂળ પાસે આપો, પાન પર કે બીજને અડીને નહીં."],
 ["Safety: Wash your hands after handling fertiliser, and store it dry, away from food and children.","सुरक्षा: खाद छूने के बाद हाथ धोएँ और उसे सूखी जगह पर, खाने और बच्चों से दूर रखें।","સુરક્ષા: ખાતર હાથમાં લીધા પછી હાથ ધોઓ અને તેને સૂકી જગ્યાએ, ખોરાક અને બાળકોથી દૂર રાખો."]];
+
 let kv="";
+
+function renderSoil(){
+  $("soilt").textContent=X.soilT[lang];
+  const box=$("soilbox");
+  if(crop===null){box.innerHTML="<p>"+X.soilEmpty[lang]+"</p>";return;}
+  const s=SOIL_DATA[crop];
+  box.innerHTML="<h3>"+EM[crop]+" "+DATA[crop].c[lang]+"</h3>"+
+    "<p><strong>"+X.soilL[lang]+"</strong> "+s.soil[lang]+"</p>"+
+    "<p><strong>"+X.nutL[lang]+"</strong> "+s.nut[lang]+"</p>"+
+    "<p><strong>"+X.shcL[lang]+"</strong> "+s.shc[lang]+"</p>";
+}
+
+function renderSchemes(){
+  $("schmt").textContent=X.schmT[lang];
+  $("schemes").innerHTML=SCHEMES.map(s=>
+    '<details class="acc"><summary>'+s.t[lang]+'</summary>'+
+    '<div style="padding-bottom:14px"><p style="margin:0 0 8px">'+s.d[lang]+'</p>'+
+    '<a class="scheme-link" href="'+s.url+'" target="_blank" rel="noopener">'+X.applyBtn[lang]+' ↗</a></div></details>'
+  ).join("");
+}
+
 function extra(){
  $("kvkt").textContent=X.kvkT[lang];$("kvkn").textContent=X.kvkN[lang];$("guidet").textContent=X.guide[lang];$("pt").textContent=X.pT[lang];$("ft").textContent=X.fT[lang];
  const sel=$("kvks");sel.innerHTML='<option value="">'+X.kvkP[lang]+"</option>"+KVK.map((k,i)=>'<option value="'+i+'">'+k[0]+" ("+k[1]+")</option>").join("");
  sel.value=kv;sel.onchange=()=>{kv=sel.value;extra()};
  const r=$("kvkr");r.hidden=kv==="";if(kv!=="")r.textContent=X.kvkL[lang]+" "+KVK[kv][2]+", "+KVK[kv][0];
  $("pl").innerHTML=PEST.map(t=>"<li>"+t[lang]+"</li>").join("");$("fl").innerHTML=FERT.map(t=>"<li>"+t[lang]+"</li>").join("");
+ renderSoil();
+ renderSchemes();
 }
+
 const ALERT={
 rabi:["Rabi season alert: cold nights and cloudy or foggy weather raise the risk of cumin blight, wheat rust and aphids. Check your fields every 2 to 3 days.","रबी सीजन चेतावनी: ठंडी रातें और बादल या कोहरा जीरे के झुलसा, गेहूँ के रतुआ और माहू का खतरा बढ़ाते हैं। हर 2-3 दिन में खेत देखें।","રવી સીઝન ચેતવણી: ઠંડી રાત અને વાદળછાયું કે ધુમ્મસિયું હવામાન જીરાના બ્લાઇટ, ઘઉંના ગેરુ અને મોલોનું જોખમ વધારે છે. દર 2-3 દિવસે ખેતર તપાસો."],
 kharif:["Monsoon alert: humid, wet weather raises the risk of whitefly and leaf curl in cotton, tikka in groundnut and caterpillars in castor. Check fields every 2 to 3 days.","मानसून चेतावनी: नमी और बारिश से कपास में सफेद मक्खी व पर्ण कुंचन, मूंगफली में टिक्का और अरंडी में इल्लियों का खतरा बढ़ता है। हर 2-3 दिन में खेत देखें।","ચોમાસા ચેતવણી: ભેજ અને વરસાદી હવામાનથી કપાસમાં સફેદ માખી અને પાન વળી જવાનો વાયરસ, મગફળીમાં ટિક્કા અને એરંડામાં ઇયળોનું જોખમ વધે છે. દર 2-3 દિવસે ખેતર તપાસો."],
@@ -210,7 +337,7 @@ function render(){
  $("tag").textContent=UI.tag[lang];$("alert").textContent=ALERT[season()][lang];$("h1t").textContent=UI.s1[lang];$("h2t").textContent=UI.s2[lang];
  $("govt").textContent=UI.gov[lang];extra();$("note").textContent=UI.note[lang];
  $("langs").innerHTML="";
- LANGS.forEach((l,i)=>{const b=document.createElement("button");b.textContent=l[1];b.setAttribute("aria-pressed",i===lang);b.onclick=()=>{lang=i;render()};$("langs").appendChild(b)});
+ LANGS.forEach((l,i)=>{const b=document.createElement("button");b.textContent=l[1];b.setAttribute("aria-pressed",i===lang);b.onclick=()=>{if(window.speechSynthesis)speechSynthesis.cancel();lang=i;render()};$("langs").appendChild(b)});
  $("crops").innerHTML="";
  DATA.forEach((d,i)=>{const b=document.createElement("button");b.className="opt crop c"+i;b.innerHTML='<span class="em">'+EM[i]+"</span>"+d.c[lang]+(SEAS[season()].includes(i)?'<span class="ins">'+INS[lang]+"</span>":"");b.setAttribute("aria-pressed",i===crop);b.onclick=()=>{crop=i;sym=null;render()};$("crops").appendChild(b)});
  $("step2").hidden=crop===null;$("syms").innerHTML="";
@@ -225,3 +352,4 @@ render();
 </script>
 </body>
 </html>
+
