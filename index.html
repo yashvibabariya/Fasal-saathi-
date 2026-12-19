@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fasal Saathi - Crop problem guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Gujarati:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b2733;--paper:#ffffff;--card:#ffffff;--line:#cfdbe8;--green:#2e7d4f;--green-d:#1b3a5c;--gold:#dce9f5;--navy:#1b3a5c}
+@media (prefers-color-scheme:dark){:root{--ink:#eaf0f6;--paper:#111b27;--card:#1a2838;--line:#34495f;--green:#5fbf88;--green-d:#0f2338;--navy:#9cc3ea}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans","Noto Sans Devanagari","Noto Sans Gujarati",sans-serif;font-size:17px;line-height:1.6}
+header{background:var(--green-d);color:#fff;padding:32px 20px 26px;border-bottom:6px solid var(--green)}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-family:"Baloo 2","Noto Sans Devanagari","Noto Sans Gujarati",sans-serif;font-weight:800;font-size:clamp(2.4rem,9vw,3.6rem);line-height:1;margin:0 0 8px}
+header p{margin:0 0 20px;font-size:1.05rem;opacity:.92}
+.langs{display:flex;gap:8px;flex-wrap:wrap}
+.langs button{font:inherit;font-weight:600;padding:8px 20px;border-radius:8px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer}
+.langs button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1b3a5c}
+main{padding:12px 20px 48px}
+h2{font-family:"Baloo 2","Noto Sans Devanagari","Noto Sans Gujarati",sans-serif;font-size:1.4rem;margin:28px 0 12px;color:var(--navy)}
+.grid{display:grid;gap:12px}
+.opt{font:inherit;text-align:left;padding:16px 18px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:56px}
+.opt[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+.crops{grid-template-columns:repeat(3,1fr)}
+.crop{text-align:center;font-weight:700;font-size:1.05rem;padding:14px 6px}
+.crop .em{display:block;font-size:2.2rem;line-height:1.2}
+.result{background:var(--card);border:2px solid var(--line);border-radius:10px;margin-top:8px;overflow:hidden}
+.rtop{background:var(--green);color:#fff;padding:16px 20px}
+.rtop small{display:block;font-weight:600;opacity:.9}
+.rtop h3{font-family:"Baloo 2","Noto Sans Devanagari","Noto Sans Gujarati",sans-serif;font-size:1.7rem;line-height:1.2;margin:2px 0 0}
+.rbody{padding:16px 20px 20px}
+.result ul{padding-left:22px;margin:6px 0 16px}
+.result li{margin-bottom:6px}
+.listen{font:inherit;font-weight:600;padding:11px 24px;border-radius:8px;border:0;background:var(--navy);color:#fff;cursor:pointer}
+button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.gov{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.gov li{background:var(--gold);color:#1b2733;border:2px solid var(--line);border-left:6px solid var(--green);border-radius:10px;padding:14px 16px}
+.note{margin-top:28px;font-size:.95rem;border-top:2px solid var(--line);padding-top:16px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Fasal Saathi</h1>
+<p id="tag"></p>
+<div class="langs" id="langs"></div>
+</div></header>
+<main><div class="wrap">
+<h2 id="h1t"></h2><div class="grid crops" id="crops"></div>
+<div id="step2" hidden><h2 id="h2t"></h2><div class="grid syms" id="syms"></div></div>
+<div id="res" hidden></div>
+<h2 id="govt"></h2><ul class="gov" id="gov"></ul>
+<p class="note" id="note"></p>
+</div></main>
+<script>
+const LANGS=[["en","English","en-IN"],["hi","हिन्दी","hi-IN"],["gu","ગુજરાતી","gu-IN"]];
+const UI={
+tag:["Crop problem guide in your language","आपकी भाषा में फसल समस्या गाइड","તમારી ભાષામાં પાક સમસ્યા માર્ગદર્શિકા"],
+s1:["1. Choose your crop","1. अपनी फसल चुनें","1. તમારો પાક પસંદ કરો"],
+s2:["2. What do you see?","2. आपको क्या दिख रहा है?","2. તમને શું દેખાય છે?"],
+likely:["Likely problem","संभावित समस्या","સંભવિત સમસ્યા"],
+todo:["What to do","क्या करें","શું કરવું"],
+listen:["Listen","सुनें","સાંભળો"],
+gov:["Government help","सरकारी मदद","સરકારી મદદ"],
+note:["This is a guide, not a lab test. Confirm with your nearest Krishi Vigyan Kendra (KVK) before spraying any chemical.","यह केवल मार्गदर्शन है, लैब जाँच नहीं। कोई भी रसायन छिड़कने से पहले नजदीकी कृषि विज्ञान केंद्र (KVK) से पुष्टि करें।","આ ફક્ત માર્ગદર્શન છે, લેબ ટેસ્ટ નથી. કોઈ પણ દવા છાંટતા પહેલાં નજીકના કૃષિ વિજ્ઞાન કેન્દ્ર (KVK) સાથે ખાતરી કરો."]};
+const GOV=[
+["Crop insurance (PMFBY): report crop loss within 72 hours on helpline 14447","फसल बीमा (PMFBY): नुकसान की सूचना 72 घंटे में हेल्पलाइन 14447 पर दें","પાક વીમો (PMFBY): નુકસાનની જાણ 72 કલાકમાં હેલ્પલાઇન 14447 પર કરો"],
+["Soil Health Card: free soil test report, soilhealth.dac.gov.in","मृदा स्वास्थ्य कार्ड: मुफ्त मिट्टी जाँच रिपोर्ट, soilhealth.dac.gov.in","સોઇલ હેલ્થ કાર્ડ: મફત જમીન ચકાસણી રિપોર્ટ, soilhealth.dac.gov.in"],
+["Kisan Call Centre: free expert advice, 1800-180-1551","किसान कॉल सेंटर: मुफ्त विशेषज्ञ सलाह, 1800-180-1551","કિસાન કોલ સેન્ટર: મફત નિષ્ણાત સલાહ, 1800-180-1551"],
+["i-Khedut portal: Gujarat farmer subsidies and schemes, ikhedut.gujarat.gov.in","आई-खेडूत पोर्टल: गुजरात के किसानों की सब्सिडी और योजनाएँ, ikhedut.gujarat.gov.in","આઈ-ખેડૂત પોર્ટલ: ગુજરાતના ખેડૂતો માટે સબસિડી અને યોજનાઓ, ikhedut.gujarat.gov.in"]];
+const DATA=[
+{c:["Cotton","कपास","કપાસ"],p:[
+{s:["Leaves curl upward and turn yellow; tiny white insects","पत्तियाँ ऊपर की ओर मुड़ती हैं और पीली पड़ती हैं; छोटे सफेद कीट","પાંદડા ઉપર તરફ વળે અને પીળા પડે; નાના સફેદ જીવડાં"],
+ n:["Whitefly / leaf curl virus","सफेद मक्खी / पर्ण कुंचन विषाणु","સફેદ માખી / પાન વળી જવાનો વાયરસ"],
+ t:["Hang yellow sticky traps|Spray neem oil (5 ml per litre of water) in the evening|Pull out and destroy badly infected plants","पीले चिपचिपे जाल लगाएँ|शाम को नीम तेल (5 मिली प्रति लीटर पानी) का छिड़काव करें|ज्यादा संक्रमित पौधे उखाड़कर नष्ट करें","પીળા ચીકણા પિંજર લગાવો|સાંજે લીમડાનું તેલ (પ્રતિ લિટર પાણીમાં 5 મિલી) છાંટો|વધુ ચેપવાળા છોડ ઉખેડીને નાશ કરો"]},
+{s:["Holes in cotton bolls, worms inside","कपास के टिंडों में छेद, अंदर कीड़े","જીંડવામાં છિદ્રો, અંદર ઇયળ"],
+ n:["Pink bollworm","गुलाबी सुंडी","ગુલાબી ઇયળ"],
+ t:["Set pheromone traps in the field|Pick and destroy damaged bolls|Do not store cotton stalks near the field","खेत में फेरोमोन जाल लगाएँ|क्षतिग्रस्त टिंडे तोड़कर नष्ट करें|कपास की डंठलें खेत के पास जमा न करें","ખેતરમાં ફેરોમોન ટ્રેપ લગાવો|નુકસાનવાળા જીંડવા તોડીને નાશ કરો|કપાસની સાંઠીઓ ખેતર પાસે ભેગી ન કરો"]}]},
+{c:["Groundnut","मूंगफली","મગફળી"],p:[
+{s:["Brown spots with a yellow ring on leaves","पत्तियों पर पीले घेरे वाले भूरे धब्बे","પાંદડા પર પીળા કુંડાળાવાળા ભૂરા ડાઘ"],
+ n:["Tikka leaf spot","टिक्का पत्ती धब्बा रोग","ટિક્કા પાનનાં ટપકાં"],
+ t:["Remove and burn badly spotted leaves|Rotate with a non-legume crop next season|Spray only the fungicide your KVK recommends","ज्यादा धब्बे वाली पत्तियाँ हटाकर जला दें|अगले मौसम में दलहन के अलावा दूसरी फसल लगाएँ|केवल KVK द्वारा बताई गई फफूंदनाशक दवा छिड़कें","વધુ ડાઘવાળા પાન કાઢીને બાળી નાખો|આવતી સીઝનમાં કઠોળ સિવાયનો પાક લો|ફક્ત KVK એ સૂચવેલી ફૂગનાશક દવા છાંટો"]},
+{s:["Plant wilts; rot and white fungus at the base","पौधा मुरझाता है; जड़ के पास सड़न और सफेद फफूंद","છોડ સુકાય; થડ પાસે સડો અને સફેદ ફૂગ"],
+ n:["Stem / collar rot","तना / कॉलर सड़न","થડનો / કોલર સડો"],
+ t:["Avoid waterlogging; improve drainage|Treat seeds with Trichoderma before sowing|Remove wilted plants with the soil around them","जलभराव से बचें, निकासी सुधारें|बुवाई से पहले बीज को ट्राइकोडर्मा से उपचारित करें|मुरझाए पौधों को आसपास की मिट्टी सहित निकालें","પાણી ભરાવા ન દો, નિકાસ સુધારો|વાવણી પહેલાં બીજને ટ્રાઇકોડર્મા વડે માવજત આપો|સુકાયેલા છોડને આસપાસની માટી સાથે કાઢી નાખો"]}]},
+{c:["Tomato","टमाटर","ટામેટાં"],p:[
+{s:["Dark rings on older leaves","पुरानी पत्तियों पर गहरे गोल धब्बे","જૂના પાંદડા પર ઘેરા ગોળ ડાઘ"],
+ n:["Early blight","अगेती झुलसा","અર્લી બ્લાઇટ (વહેલો સુકારો)"],
+ t:["Remove the affected lower leaves|Water at the base, not over the leaves|Spray only the fungicide your KVK recommends","प्रभावित निचली पत्तियाँ हटाएँ|पत्तियों पर नहीं, जड़ के पास पानी दें|केवल KVK द्वारा बताई गई फफूंदनाशक दवा छिड़कें","અસરગ્રસ્ત નીચેના પાન કાઢી નાખો|પાન પર નહીં, મૂળ પાસે પાણી આપો|ફક્ત KVK એ સૂચવેલી ફૂગનાશક દવા છાંટો"]},
+{s:["Small, curled, yellow leaves; stunted plant","छोटी, मुड़ी, पीली पत्तियाँ; पौधा बौना","નાના, વળેલા, પીળા પાંદડા; છોડ ઠીંગણો"],
+ n:["Tomato leaf curl virus","टमाटर पर्ण कुंचन विषाणु","ટામેટાનો પાન વળી જવાનો વાયરસ"],
+ t:["Control whitefly with yellow traps and neem oil|Uproot and destroy infected plants|Choose virus-tolerant varieties next time","पीले जाल और नीम तेल से सफेद मक्खी रोकें|संक्रमित पौधे उखाड़कर नष्ट करें|अगली बार विषाणु-सहनशील किस्में चुनें","પીળા પિંજર અને લીમડાના તેલથી સફેદ માખી રોકો|ચેપવાળા છોડ ઉખેડીને નાશ કરો|આવતી વખતે વાયરસ સામે ટકે તેવી જાતો પસંદ કરો"]}]}];
+const EM=["☁️","🥜","🍅"],COL=["#3b5bdb","#e8590c","#e03131"];
+let lang=0,crop=null,sym=null;
+const $=id=>document.getElementById(id);
+function render(){
+ document.documentElement.lang=LANGS[lang][0];
+ $("tag").textContent=UI.tag[lang];$("h1t").textContent=UI.s1[lang];$("h2t").textContent=UI.s2[lang];
+ $("govt").textContent=UI.gov[lang];$("note").textContent=UI.note[lang];
+ $("langs").innerHTML="";
+ LANGS.forEach((l,i)=>{const b=document.createElement("button");b.textContent=l[1];b.setAttribute("aria-pressed",i===lang);b.onclick=()=>{lang=i;render()};$("langs").appendChild(b)});
+ $("crops").innerHTML="";
+ DATA.forEach((d,i)=>{const b=document.createElement("button");b.className="opt crop c"+i;b.innerHTML='<span class="em">'+EM[i]+"</span>"+d.c[lang];b.setAttribute("aria-pressed",i===crop);b.onclick=()=>{crop=i;sym=null;render()};$("crops").appendChild(b)});
+ $("step2").hidden=crop===null;$("syms").innerHTML="";
+ if(crop!==null)DATA[crop].p.forEach((p,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=p.s[lang];b.setAttribute("aria-pressed",i===sym);b.onclick=()=>{sym=i;render();$("res").scrollIntoView({behavior:"smooth"})};$("syms").appendChild(b)});
+ $("gov").innerHTML=GOV.map((g,i)=>'<li class="g'+i+'">'+g[lang]+"</li>").join("");
+ const r=$("res");r.hidden=sym===null;
+ if(sym!==null){const p=DATA[crop].p[sym];const steps=p.t[lang].split("|");
+  r.innerHTML='<div class="result"><div class="rtop"><small>'+UI.likely[lang]+'</small><h3>'+p.n[lang]+'</h3></div><div class="rbody"><div><strong>'+UI.todo[lang]+'</strong></div><ul>'+steps.map(s=>"<li>"+s+"</li>").join("")+'</ul><button class="listen" id="lis">'+UI.listen[lang]+'</button></div></div>';
+  $("lis").onclick=()=>{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(p.n[lang]+". "+steps.join(". "));u.lang=LANGS[lang][2];speechSynthesis.speak(u)};}
+}
+render();
+</script>
+</body>
+</html>
