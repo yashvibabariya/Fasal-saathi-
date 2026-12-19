@@ -38,6 +38,16 @@ button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 .gov{list-style:none;padding:0;margin:0;display:grid;gap:10px}
 .gov li{background:var(--gold);color:#1b2733;border:2px solid var(--line);border-left:6px solid var(--green);border-radius:10px;padding:14px 16px}
 .note{margin-top:28px;font-size:.95rem;border-top:2px solid var(--line);padding-top:16px}
+.alert{margin-top:22px;background:var(--gold);color:#1b2733;border-left:6px solid var(--green);border-radius:10px;padding:14px 16px;font-weight:600}
+.ins{display:block;margin-top:4px;font-size:.78rem;font-weight:600;color:var(--green)}
+.crop[aria-pressed=true] .ins{color:#fff}
+select{font:inherit;width:100%;padding:14px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.kvkr{margin:12px 0 0;background:var(--gold);color:#1b2733;border-left:6px solid var(--green);border-radius:10px;padding:14px 16px;font-weight:600}
+.small{font-size:.95rem;margin:10px 0 0}
+details.acc{background:var(--card);border:2px solid var(--line);border-radius:10px;margin-bottom:10px;padding:0 16px}
+details.acc summary{cursor:pointer;font-weight:700;padding:14px 0;color:var(--navy);list-style-position:inside}
+details.acc ul{padding-left:20px;margin:0 0 14px}
+details.acc li{margin-bottom:10px}
 [hidden]{display:none}
 </style>
 </head>
@@ -48,10 +58,18 @@ button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 <div class="langs" id="langs"></div>
 </div></header>
 <main><div class="wrap">
+<div class="alert" id="alert"></div>
 <h2 id="h1t"></h2><div class="grid crops" id="crops"></div>
 <div id="step2" hidden><h2 id="h2t"></h2><div class="grid syms" id="syms"></div></div>
 <div id="res" hidden></div>
 <h2 id="govt"></h2><ul class="gov" id="gov"></ul>
+<h2 id="kvkt"></h2>
+<select id="kvks" aria-label="District"></select>
+<p class="kvkr" id="kvkr" hidden></p>
+<p class="small" id="kvkn"></p>
+<h2 id="guidet"></h2>
+<details class="acc"><summary id="pt"></summary><ul id="pl"></ul></details>
+<details class="acc"><summary id="ft"></summary><ul id="fl"></ul></details>
 <p class="note" id="note"></p>
 </div></main>
 <script>
@@ -92,17 +110,109 @@ const DATA=[
 {s:["Small, curled, yellow leaves; stunted plant","छोटी, मुड़ी, पीली पत्तियाँ; पौधा बौना","નાના, વળેલા, પીળા પાંદડા; છોડ ઠીંગણો"],
  n:["Tomato leaf curl virus","टमाटर पर्ण कुंचन विषाणु","ટામેટાનો પાન વળી જવાનો વાયરસ"],
  t:["Control whitefly with yellow traps and neem oil|Uproot and destroy infected plants|Choose virus-tolerant varieties next time","पीले जाल और नीम तेल से सफेद मक्खी रोकें|संक्रमित पौधे उखाड़कर नष्ट करें|अगली बार विषाणु-सहनशील किस्में चुनें","પીળા પિંજર અને લીમડાના તેલથી સફેદ માખી રોકો|ચેપવાળા છોડ ઉખેડીને નાશ કરો|આવતી વખતે વાયરસ સામે ટકે તેવી જાતો પસંદ કરો"]}]}];
-const EM=["☁️","🥜","🍅"],COL=["#3b5bdb","#e8590c","#e03131"];
+DATA.push(
+{c:["Castor","अरंडी","એરંડા"],p:[
+{s:["Leaves eaten with large holes; green caterpillars on plant","पत्तियों में बड़े छेद; पौधे पर हरी इल्लियाँ","પાંદડામાં મોટા કાણાં; છોડ પર લીલી ઇયળો"],
+ n:["Castor semilooper caterpillar","अरंडी की सेमीलूपर इल्ली","એરંડાની સેમીલુપર ઇયળ"],
+ t:["Hand-pick and destroy caterpillars|Spray neem seed extract (5%)|For heavy attack, spray only what your KVK recommends","इल्लियाँ हाथ से चुनकर नष्ट करें|नीम बीज अर्क (5%) का छिड़काव करें|ज्यादा प्रकोप में केवल KVK द्वारा बताई दवा छिड़कें","ઇયળો હાથથી વીણીને નાશ કરો|લીંબોળીના અર્ક (5%) નો છંટકાવ કરો|વધુ ઉપદ્રવમાં ફક્ત KVK એ સૂચવેલી દવા છાંટો"]},
+{s:["Plant turns yellow, wilts and dries","पौधा पीला पड़कर मुरझाता और सूखता है","છોડ પીળો પડી સુકાઈ જાય છે"],
+ n:["Wilt disease","उकठा रोग","સુકારો (વિલ્ટ)"],
+ t:["Treat seeds with Trichoderma before sowing|Rotate crops; do not grow castor in the same field again and again|Avoid waterlogging and uproot wilted plants","बुवाई से पहले बीज को ट्राइकोडर्मा से उपचारित करें|फसल चक्र अपनाएँ; उसी खेत में बार-बार अरंडी न लगाएँ|जलभराव से बचें और मुरझाए पौधे उखाड़ें","વાવણી પહેલાં બીજને ટ્રાઇકોડર્માની માવજત આપો|પાક ફેરબદલી કરો; એ જ ખેતરમાં વારંવાર એરંડા ન વાવો|પાણી ભરાવા ન દો અને સુકાયેલા છોડ ઉખેડો"]}]},
+{c:["Wheat","गेहूँ","ઘઉં"],p:[
+{s:["Orange-yellow powder or stripes on leaves","पत्तियों पर नारंगी-पीला चूर्ण या धारियाँ","પાન પર નારંગી-પીળો ભૂકો કે પટ્ટા"],
+ n:["Rust disease","गेरुआ (रतुआ) रोग","ગેરુ રોગ"],
+ t:["Grow rust-resistant varieties|Avoid excess nitrogen fertiliser|Report early to your KVK and spray only the fungicide they recommend","रतुआ-रोधी किस्में उगाएँ|नाइट्रोजन खाद ज्यादा न डालें|जल्दी KVK को बताएँ और केवल उनकी बताई फफूंदनाशक दवा छिड़कें","ગેરુ સામે ટકે તેવી જાતો વાવો|નાઇટ્રોજન ખાતર વધુ ન આપો|વહેલા KVK ને જણાવો અને તેમણે સૂચવેલી ફૂગનાશક દવા જ છાંટો"]},
+{s:["Tiny green insects on leaves and ears; sticky leaves","पत्तियों और बालियों पर छोटे हरे कीट; चिपचिपी पत्तियाँ","પાન અને ઝૂમખા પર નાના લીલા જીવડાં; ચીકણા પાન"],
+ n:["Aphids","माहू (एफिड)","મોલો (એફિડ)"],
+ t:["Spray neem oil (5 ml per litre of water)|Wash leaves with a strong jet of plain water or mild soap water|Protect ladybird beetles; they eat aphids","नीम तेल (5 मिली प्रति लीटर पानी) का छिड़काव करें|पत्तियों पर पानी की तेज धार या हल्का साबुन का घोल डालें|लेडीबर्ड भृंग को बचाएँ, वे माहू खाते हैं","લીમડાનું તેલ (પ્રતિ લિટર પાણીમાં 5 મિલી) છાંટો|પાન પર પાણીનો તેજ ફુવારો કે હળવું સાબુનું પાણી છાંટો|લેડીબર્ડ કીટકોને બચાવો, તે મોલો ખાય છે"]}]},
+{c:["Cumin","जीरा","જીરું"],p:[
+{s:["Leaves and stems turn brown and dry in cloudy weather","बादल वाले मौसम में पत्तियाँ और तने भूरे होकर सूखते हैं","વાદળછાયા હવામાનમાં પાન અને થડ ભૂરા થઈ સુકાય છે"],
+ n:["Blight (Alternaria)","झुलसा रोग (ब्लाइट)","બ્લાઇટ (પાનનો સુકારો)"],
+ t:["Use disease-free seed and sow on time|Avoid over-irrigation and crowded plants|In cloudy weather, spray only what your KVK recommends","रोगमुक्त बीज लें और समय पर बुवाई करें|ज्यादा सिंचाई और घनी बुवाई से बचें|बादल वाले मौसम में केवल KVK द्वारा बताई दवा छिड़कें","રોગમુક્ત બીજ લો અને સમયસર વાવણી કરો|વધુ પિયત અને ગીચ વાવણી ટાળો|વાદળછાયા હવામાનમાં ફક્ત KVK એ સૂચવેલી દવા છાંટો"]},
+{s:["White powder on leaves and stems","पत्तियों और तनों पर सफेद चूर्ण","પાન અને થડ પર સફેદ ભૂકી"],
+ n:["Powdery mildew","चूर्णिल आसिता (छाछिया)","ભૂકી છારો"],
+ t:["Sow early and avoid crowding|Remove badly affected plants|Use sulphur only as your KVK recommends","जल्दी बुवाई करें और घनी बुवाई से बचें|ज्यादा प्रभावित पौधे हटाएँ|गंधक का उपयोग केवल KVK की सलाह से करें","વહેલી વાવણી કરો અને ગીચ વાવણી ટાળો|વધુ અસરગ્રસ્ત છોડ કાઢી નાખો|ગંધકનો ઉપયોગ ફક્ત KVK ની સલાહ મુજબ કરો"]}]}
+);
+DATA[0].p.push({s:["Leaf edges turn yellow-red and curl down; tiny green hopping insects","पत्तियों के किनारे पीले-लाल होकर नीचे मुड़ते हैं; छोटे हरे फुदकने वाले कीट","પાંદડાની કિનારી પીળી-લાલ થઈ નીચે વળે; નાના લીલા કૂદતા જીવડાં"],
+ n:["Jassids (leafhopper)","जैसिड (हरा तेला)","લીલા તડતડિયા (જેસીડ)"],
+ t:["Spray neem oil (5 ml per litre of water)|Use yellow sticky traps|For heavy attack, spray only what your KVK recommends","नीम तेल (5 मिली प्रति लीटर पानी) का छिड़काव करें|पीले चिपचिपे जाल लगाएँ|ज्यादा प्रकोप में केवल KVK द्वारा बताई दवा छिड़कें","લીમડાનું તેલ (પ્રતિ લિટર પાણીમાં 5 મિલી) છાંટો|પીળા ચીકણા પિંજર લગાવો|વધુ ઉપદ્રવમાં ફક્ત KVK એ સૂચવેલી દવા છાંટો"]});
+DATA[1].p.push({s:["Mouldy, dark or greenish powder on pods and seeds","फलियों और दानों पर फफूंद, काला या हरा चूर्ण","શિંગ અને દાણા પર ફૂગ, કાળો કે લીલાશ પડતો ભૂકો"],
+ n:["Aspergillus mould (aflatoxin risk)","एस्परजिलस फफूंद (अफ्लाटॉक्सिन का खतरा)","એસ્પરજિલસ ફૂગ (અફલાટોક્સિનનું જોખમ)"],
+ t:["Dry pods fully in the sun before storing|Throw away mouldy seeds; do not eat them or feed them to animals|Store in a dry, airy place off the floor","भंडारण से पहले फलियों को धूप में अच्छी तरह सुखाएँ|फफूंद लगे दाने फेंक दें; न खाएँ, न पशुओं को खिलाएँ|सूखी, हवादार जगह पर फर्श से ऊपर रखें","સંગ્રહ પહેલાં શિંગને તડકામાં સારી રીતે સૂકવો|ફૂગવાળા દાણા ફેંકી દો; ખાવા કે પશુઓને ખવડાવવા નહીં|સૂકી, હવાવાળી જગ્યાએ જમીનથી ઉપર સંગ્રહ કરો"]});
+DATA[2].p.push({s:["Black, sunken patch at the bottom of the fruit","फल के निचले सिरे पर काला, धँसा हुआ धब्बा","ફળના નીચેના છેડે કાળો, દબાયેલો ડાઘ"],
+ n:["Blossom end rot","फल के सिरे की सड़न (ब्लॉसम एंड रॉट)","ફળના છેડાનો સડો (બ્લોસમ એન્ડ રોટ)"],
+ t:["Water regularly and evenly; avoid dry spells then heavy watering|Cover the soil with mulch|Test the soil and ask your KVK about calcium","नियमित और बराबर पानी दें; सूखे के बाद अचानक ज्यादा पानी न दें|मिट्टी पर मल्च बिछाएँ|मिट्टी की जाँच कराएँ और कैल्शियम के बारे में KVK से पूछें","નિયમિત અને સરખું પિયત આપો; સૂકા પછી અચાનક વધુ પાણી ન આપો|જમીન પર મલ્ચિંગ કરો|જમીન ચકાસણી કરાવો અને કેલ્શિયમ વિશે KVK ને પૂછો"]});
+DATA.push(
+{c:["Onion","प्याज","ડુંગળી"],p:[
+{s:["Purple-brown patches with yellow edges on leaves","पत्तियों पर पीले किनारे वाले बैंगनी-भूरे धब्बे","પાન પર પીળી કિનારીવાળા જાંબલી-ભૂરા ડાઘ"],
+ n:["Purple blotch","बैंगनी धब्बा रोग","જાંબલી ડાઘનો રોગ (પર્પલ બ્લોચ)"],
+ t:["Avoid crowding and waterlogging|Remove badly affected leaves|In humid weather, spray only what your KVK recommends","घनी बुवाई और जलभराव से बचें|ज्यादा प्रभावित पत्तियाँ हटाएँ|नमी वाले मौसम में केवल KVK द्वारा बताई दवा छिड़कें","ગીચ વાવણી અને પાણી ભરાવો ટાળો|વધુ અસરગ્રસ્ત પાન કાઢી નાખો|ભેજવાળા હવામાનમાં ફક્ત KVK એ સૂચવેલી દવા છાંટો"]},
+{s:["Silvery-white streaks on leaves; tiny thin insects near the leaf base","पत्तियों पर चाँदी जैसी सफेद धारियाँ; पत्ती के आधार के पास छोटे पतले कीट","પાન પર ચાંદી જેવા સફેદ લીટા; પાનના મૂળ પાસે નાના પાતળા જીવડાં"],
+ n:["Thrips","थ्रिप्स","થ્રિપ્સ"],
+ t:["Hang blue sticky traps|Spray neem oil (5 ml per litre of water)|For heavy attack, spray only what your KVK recommends","नीले चिपचिपे जाल लगाएँ|नीम तेल (5 मिली प्रति लीटर पानी) का छिड़काव करें|ज्यादा प्रकोप में केवल KVK द्वारा बताई दवा छिड़कें","વાદળી ચીકણા પિંજર લગાવો|લીમડાનું તેલ (પ્રતિ લિટર પાણીમાં 5 મિલી) છાંટો|વધુ ઉપદ્રવમાં ફક્ત KVK એ સૂચવેલી દવા છાંટો"]}]},
+{c:["Chilli","मिर्च","મરચાં"],p:[
+{s:["Leaves curl upward, small and crinkled; stunted plant","पत्तियाँ ऊपर मुड़ी, छोटी और सिकुड़ी; पौधा बौना","પાન ઉપર તરફ વળેલા, નાના અને ચોળાયેલા; છોડ ઠીંગણો"],
+ n:["Leaf curl complex","पर्ण कुंचन रोग","પાન વળી જવાનો રોગ (લીફ કર્લ)"],
+ t:["Use sticky traps and neem oil against whitefly and thrips|Uproot and destroy infected plants|Plant healthy seedlings and keep the field free of weeds","सफेद मक्खी और थ्रिप्स के लिए चिपचिपे जाल और नीम तेल लगाएँ|संक्रमित पौधे उखाड़कर नष्ट करें|स्वस्थ पौध लगाएँ और खेत खरपतवार-मुक्त रखें","સફેદ માખી અને થ્રિપ્સ સામે ચીકણા પિંજર અને લીમડાનું તેલ વાપરો|ચેપવાળા છોડ ઉખેડીને નાશ કરો|તંદુરસ્ત ધરુ વાવો અને ખેતર નીંદણમુક્ત રાખો"]},
+{s:["Dark sunken spots on fruits; fruits rot on the plant","फलों पर गहरे धँसे धब्बे; फल पौधे पर ही सड़ते हैं","ફળ પર ઘેરા દબાયેલા ડાઘ; ફળ છોડ પર જ સડે છે"],
+ n:["Anthracnose (fruit rot)","एन्थ्रेक्नोज (फल सड़न)","એન્થ્રેકનોઝ (ફળ સડો)"],
+ t:["Pick and destroy rotten fruits|Use healthy seed and rotate crops|In wet weather, spray only what your KVK recommends","सड़े फल तोड़कर नष्ट करें|स्वस्थ बीज लें और फसल चक्र अपनाएँ|गीले मौसम में केवल KVK द्वारा बताई दवा छिड़कें","સડેલા ફળ તોડીને નાશ કરો|તંદુરસ્ત બીજ લો અને પાક ફેરબદલી કરો|ભીના હવામાનમાં ફક્ત KVK એ સૂચવેલી દવા છાંટો"]}]},
+{c:["Bajra (pearl millet)","बाजरा","બાજરી"],p:[
+{s:["Sticky, honey-like drops on ear heads, later turning dark","बालियों पर चिपचिपी शहद जैसी बूँदें, बाद में काली पड़ती हैं","ડૂંડા પર ચીકણાં મધ જેવાં ટીપાં, પછી કાળાં પડે છે"],
+ n:["Ergot (sugary disease)","अरगट (मीठा रोग)","અરગટ (ગળ્યો રોગ)"],
+ t:["Use clean, certified seed; soak in salt water and throw away the floating seeds|Remove and burn infected ear heads|Avoid late sowing and ask your KVK about treatment","साफ प्रमाणित बीज लें; नमक के पानी में डालकर तैरते दाने फेंक दें|संक्रमित बालियाँ तोड़कर जला दें|देर से बुवाई न करें और इलाज के लिए KVK से पूछें","સ્વચ્છ પ્રમાણિત બીજ લો; મીઠાના પાણીમાં નાખી તરતા દાણા ફેંકી દો|ચેપવાળા ડૂંડા કાપીને બાળી નાખો|મોડી વાવણી ટાળો અને સારવાર માટે KVK ને પૂછો"]},
+{s:["Pale stripes on leaves; ear heads turn leafy and green","पत्तियों पर पीली धारियाँ; बालियाँ हरी और पत्तीनुमा हो जाती हैं","પાન પર ફિક્કા લીટા; ડૂંડા લીલા અને પાન જેવા થઈ જાય છે"],
+ n:["Downy mildew (green ear)","मृदुरोमिल आसिता (हरी बाली रोग)","ગ્રીન ઇયર (ડાઉની મિલ્ડ્યૂ)"],
+ t:["Grow resistant varieties|Treat seed only as your KVK advises|Uproot and burn infected plants early","प्रतिरोधी किस्में उगाएँ|बीज उपचार केवल KVK की सलाह से करें|संक्रमित पौधे जल्दी उखाड़कर जला दें","રોગ સામે ટકે તેવી જાતો વાવો|બીજ માવજત ફક્ત KVK ની સલાહ મુજબ કરો|ચેપવાળા છોડ વહેલા ઉખેડીને બાળી નાખો"]}]}
+);
+const KVK=[["Ahmedabad", "અમદાવાદ", "Arnej, Ta. Dholka"], ["Amreli", "અમરેલી", "Keria Road"], ["Banaskantha", "બનાસકાંઠા", "Deesa"], ["Bharuch", "ભરૂચ", "Chaswad, Ta. Valia"], ["Bhavnagar", "ભાવનગર", "Sansora"], ["Dahod", "દાહોદ", "Devgadh Baria"], ["Dang", "ડાંગ", "Waghai"], ["Gandhinagar", "ગાંધીનગર", "Randheja"], ["Jamnagar", "જામનગર", "Air Force Road"], ["Kheda", "ખેડા", "Dethali"], ["Kutch", "કચ્છ", "Kukma, Bhuj"], ["Mehsana", "મહેસાણા", "Kherva"], ["Morbi", "મોરબી", "Morbi"], ["Narmada", "નર્મદા", "Dediyapada"], ["Panchmahal", "પંચમહાલ", "Vejalpur (Godhra)"], ["Porbandar", "પોરબંદર", "Khapat"], ["Rajkot", "રાજકોટ", "Targhadia, or Dhoraji (Pipalia)"], ["Sabarkantha", "સાબરકાંઠા", "Khedbrahma"], ["Surat", "સુરત", "Athwaline"], ["Surendranagar", "સુરેન્દ્રનગર", "Nanakanthasar, Ta. Chotila"], ["Tapi", "તાપી", "Vyara"], ["Vadodara", "વડોદરા", "Vadodara"], ["Valsad", "વલસાડ", "Valsad (Ambheti)"]];
+const X={
+kvkT:["Find your nearest KVK","अपना नजदीकी KVK खोजें","તમારું નજીકનું KVK શોધો"],
+kvkP:["Choose your district","अपना जिला चुनें","તમારો જિલ્લો પસંદ કરો"],
+kvkL:["Your KVK:","आपका KVK:","તમારું KVK:"],
+kvkN:["Not listed? Call Kisan Call Centre 1800-180-1551 and ask for your nearest KVK. Check the exact address with them before you travel.","सूची में नहीं है? किसान कॉल सेंटर 1800-180-1551 पर कॉल करें और नजदीकी KVK पूछें। जाने से पहले सही पता पूछ लें।","યાદીમાં નથી? કિસાન કોલ સેન્ટર 1800-180-1551 પર ફોન કરી નજીકનું KVK પૂછો. જતા પહેલાં સાચું સરનામું પૂછી લો."],
+guide:["Safe use guide","सुरक्षित उपयोग गाइड","સુરક્ષિત ઉપયોગ માર્ગદર્શિકા"],
+pT:["Chemical pesticides: why, when and how","रासायनिक कीटनाशक: क्यों, कब और कैसे","રાસાયણિક જંતુનાશક: શા માટે, ક્યારે અને કેવી રીતે"],
+fT:["Fertiliser (khatar): why, when and how","खाद-उर्वरक: क्यों, कब और कैसे","ખાતર: શા માટે, ક્યારે અને કેવી રીતે"]};
+const PEST=[
+["Why: Use a chemical only when pests or disease are spreading and simple steps (traps, neem, removing plants) are not enough. Chemicals also kill helpful insects and can make pests resistant.","क्यों: रसायन तभी इस्तेमाल करें जब कीट या रोग फैल रहा हो और सरल उपाय (जाल, नीम, पौधे हटाना) काफी न हों। रसायन मित्र कीटों को भी मारते हैं और कीटों में प्रतिरोध बना सकते हैं।","શા માટે: જ્યારે જીવાત કે રોગ ફેલાતો હોય અને સરળ ઉપાયો (પિંજર, લીમડો, છોડ કાઢવા) પૂરતા ન હોય ત્યારે જ દવા વાપરો. દવા મિત્ર કીટકોને પણ મારે છે અને જીવાતમાં પ્રતિકારકતા લાવી શકે છે."],
+["When: Spray in the early morning or evening, when it is calm. Do not spray in strong wind, rain or hot midday sun. Stop spraying before harvest as the label's waiting period says.","कब: सुबह जल्दी या शाम को, जब हवा शांत हो, छिड़काव करें। तेज हवा, बारिश या दोपहर की तेज धूप में न करें। कटाई से पहले लेबल पर लिखे प्रतीक्षा-काल के अनुसार छिड़काव बंद करें।","ક્યારે: વહેલી સવારે કે સાંજે, જ્યારે પવન શાંત હોય ત્યારે છંટકાવ કરો. તેજ પવન, વરસાદ કે બપોરના તડકામાં ન કરો. લણણી પહેલાં લેબલ પર લખેલા પ્રતીક્ષા સમય મુજબ છંટકાવ બંધ કરો."],
+["How: Buy only from a licensed shop and keep the bill. Read the label and use exactly the dose it gives or your KVK advises. More is not better.","कैसे: केवल लाइसेंस वाली दुकान से खरीदें और बिल रखें। लेबल पढ़ें और ठीक वही मात्रा लें जो उस पर लिखी है या KVK बताए। ज्यादा डालना बेहतर नहीं है।","કેવી રીતે: ફક્ત લાયસન્સવાળી દુકાનેથી ખરીદો અને બિલ રાખો. લેબલ વાંચો અને તેના પર લખેલી કે KVK એ કહેલી માત્રા જ વાપરો. વધુ નાખવાથી સારું થતું નથી."],
+["Protect yourself: Wear a mask, gloves and full-sleeve clothes. Do not eat, drink or smoke while spraying. Spray with the wind behind you, and bathe and wash clothes afterwards.","अपनी सुरक्षा: मास्क, दस्ताने और पूरी बाँह के कपड़े पहनें। छिड़काव के दौरान खाएँ, पिएँ या धूम्रपान न करें। हवा को अपनी पीठ की ओर रखकर छिड़कें, और बाद में नहाएँ व कपड़े धोएँ।","તમારી સુરક્ષા: માસ્ક, હાથમોજાં અને પૂરી બાંયના કપડાં પહેરો. છંટકાવ દરમિયાન ખાવું, પીવું કે ધૂમ્રપાન ન કરો. પવન તમારી પીઠ તરફ રહે તેમ છાંટો, અને પછી નહાઓ તથા કપડાં ધોઓ."],
+["Never: Mix different chemicals unless your KVK says so. Reuse empty containers. Keep chemicals near food, water, children or animals.","कभी नहीं: KVK के कहे बिना अलग-अलग रसायन न मिलाएँ। खाली डिब्बे दोबारा इस्तेमाल न करें। रसायन खाने, पानी, बच्चों या पशुओं के पास न रखें।","ક્યારેય નહીં: KVK ના કહ્યા વિના જુદી જુદી દવાઓ ભેળવશો નહીં. ખાલી ડબ્બા ફરી વાપરશો નહીં. દવા ખોરાક, પાણી, બાળકો કે પશુઓ પાસે રાખશો નહીં."],
+["If someone feels sick after spraying: move them to fresh air, remove contaminated clothes, wash the skin with water, and go to a hospital at once with the label. Call 108 for an ambulance.","छिड़काव के बाद तबीयत बिगड़े तो: खुली हवा में ले जाएँ, दूषित कपड़े उतारें, त्वचा को पानी से धोएँ और लेबल के साथ तुरंत अस्पताल जाएँ। एम्बुलेंस के लिए 108 पर कॉल करें।","છંટકાવ પછી તબિયત બગડે તો: ખુલ્લી હવામાં લઈ જાઓ, દૂષિત કપડાં કાઢો, ચામડી પાણીથી ધોઓ અને લેબલ સાથે તરત હોસ્પિટલ જાઓ. એમ્બ્યુલન્સ માટે 108 પર ફોન કરો."]];
+const FERT=[
+["Why: Crops need nutrients to grow, but too much fertiliser wastes money, harms the soil and makes crops weak against pests and disease.","क्यों: फसल को बढ़ने के लिए पोषक तत्व चाहिए, लेकिन ज्यादा खाद पैसे बर्बाद करती है, मिट्टी को नुकसान पहुँचाती है और फसल को कीट-रोगों के सामने कमजोर बनाती है।","શા માટે: પાકને વધવા પોષક તત્વો જોઈએ, પણ વધુ ખાતર પૈસા વેડફે છે, જમીનને નુકસાન કરે છે અને પાકને જીવાત-રોગ સામે નબળો બનાવે છે."],
+["First: Get your soil tested (Soil Health Card) and use the amount it recommends, not a guess.","पहले: मिट्टी की जाँच कराएँ (मृदा स्वास्थ्य कार्ड) और अंदाज़े से नहीं, उसकी सिफारिश के अनुसार मात्रा डालें।","પહેલાં: જમીન ચકાસણી કરાવો (સોઇલ હેલ્થ કાર્ડ) અને અંદાજથી નહીં, તેની ભલામણ મુજબ જ માત્રા વાપરો."],
+["When: Give the base dose at sowing and the rest in parts at key growth stages. Apply when the soil has moisture, and not just before heavy rain, which washes it away.","कब: बुवाई के समय आधार खुराक दें और बाकी मुख्य वृद्धि अवस्थाओं में हिस्सों में दें। मिट्टी में नमी हो तब डालें, भारी बारिश से ठीक पहले नहीं, क्योंकि वह बह जाती है।","ક્યારે: વાવણી વખતે પાયાનો ખાતરનો ડોઝ આપો અને બાકીનું મુખ્ય વૃદ્ધિ તબક્કે ભાગમાં આપો. જમીનમાં ભેજ હોય ત્યારે આપો, ભારે વરસાદ પહેલાં નહીં, કારણ કે તે વહી જાય છે."],
+["How: Mix compost or farmyard manure with chemical fertiliser to keep the soil healthy. Place fertiliser near the roots, not on the leaves or touching the seed.","कैसे: मिट्टी स्वस्थ रखने के लिए कम्पोस्ट या गोबर की खाद को रासायनिक खाद के साथ मिलाएँ। खाद जड़ के पास डालें, पत्तियों पर या बीज से सटाकर नहीं।","કેવી રીતે: જમીન તંદુરસ્ત રાખવા કમ્પોસ્ટ કે છાણિયું ખાતર રાસાયણિક ખાતર સાથે ભેળવો. ખાતર મૂળ પાસે આપો, પાન પર કે બીજને અડીને નહીં."],
+["Safety: Wash your hands after handling fertiliser, and store it dry, away from food and children.","सुरक्षा: खाद छूने के बाद हाथ धोएँ और उसे सूखी जगह पर, खाने और बच्चों से दूर रखें।","સુરક્ષા: ખાતર હાથમાં લીધા પછી હાથ ધોઓ અને તેને સૂકી જગ્યાએ, ખોરાક અને બાળકોથી દૂર રાખો."]];
+let kv="";
+function extra(){
+ $("kvkt").textContent=X.kvkT[lang];$("kvkn").textContent=X.kvkN[lang];$("guidet").textContent=X.guide[lang];$("pt").textContent=X.pT[lang];$("ft").textContent=X.fT[lang];
+ const sel=$("kvks");sel.innerHTML='<option value="">'+X.kvkP[lang]+"</option>"+KVK.map((k,i)=>'<option value="'+i+'">'+k[0]+" ("+k[1]+")</option>").join("");
+ sel.value=kv;sel.onchange=()=>{kv=sel.value;extra()};
+ const r=$("kvkr");r.hidden=kv==="";if(kv!=="")r.textContent=X.kvkL[lang]+" "+KVK[kv][2]+", "+KVK[kv][0];
+ $("pl").innerHTML=PEST.map(t=>"<li>"+t[lang]+"</li>").join("");$("fl").innerHTML=FERT.map(t=>"<li>"+t[lang]+"</li>").join("");
+}
+const ALERT={
+rabi:["Rabi season alert: cold nights and cloudy or foggy weather raise the risk of cumin blight, wheat rust and aphids. Check your fields every 2 to 3 days.","रबी सीजन चेतावनी: ठंडी रातें और बादल या कोहरा जीरे के झुलसा, गेहूँ के रतुआ और माहू का खतरा बढ़ाते हैं। हर 2-3 दिन में खेत देखें।","રવી સીઝન ચેતવણી: ઠંડી રાત અને વાદળછાયું કે ધુમ્મસિયું હવામાન જીરાના બ્લાઇટ, ઘઉંના ગેરુ અને મોલોનું જોખમ વધારે છે. દર 2-3 દિવસે ખેતર તપાસો."],
+kharif:["Monsoon alert: humid, wet weather raises the risk of whitefly and leaf curl in cotton, tikka in groundnut and caterpillars in castor. Check fields every 2 to 3 days.","मानसून चेतावनी: नमी और बारिश से कपास में सफेद मक्खी व पर्ण कुंचन, मूंगफली में टिक्का और अरंडी में इल्लियों का खतरा बढ़ता है। हर 2-3 दिन में खेत देखें।","ચોમાસા ચેતવણી: ભેજ અને વરસાદી હવામાનથી કપાસમાં સફેદ માખી અને પાન વળી જવાનો વાયરસ, મગફળીમાં ટિક્કા અને એરંડામાં ઇયળોનું જોખમ વધે છે. દર 2-3 દિવસે ખેતર તપાસો."],
+summer:["Summer alert: heat stress and water shortage weaken crops and invite pests like whitefly. Irrigate in the early morning or evening and check fields often.","गर्मी चेतावनी: गर्मी और पानी की कमी फसलों को कमजोर करती है और सफेद मक्खी जैसे कीट बुलाती है। सुबह या शाम सिंचाई करें और खेत देखते रहें।","ઉનાળા ચેતવણી: ગરમી અને પાણીની અછત પાકને નબળો કરે છે અને સફેદ માખી જેવા જીવાત વધે છે. વહેલી સવારે કે સાંજે પિયત આપો અને ખેતર વારંવાર તપાસો."]};
+const INS=["In season now","इस सीजन में","આ સીઝનમાં"];
+const SEAS={rabi:[2,4,5,6,7],kharif:[0,1,3,7,8],summer:[2,8]};
+function season(){const m=new Date().getMonth()+1;return m>=6&&m<=10?"kharif":(m>=4&&m<=5?"summer":"rabi")}
+const EM=["☁️","🥜","🍅","🌿","🌾","🌱","🧅","🌶️","🌽"];
 let lang=0,crop=null,sym=null;
 const $=id=>document.getElementById(id);
 function render(){
  document.documentElement.lang=LANGS[lang][0];
- $("tag").textContent=UI.tag[lang];$("h1t").textContent=UI.s1[lang];$("h2t").textContent=UI.s2[lang];
- $("govt").textContent=UI.gov[lang];$("note").textContent=UI.note[lang];
+ $("tag").textContent=UI.tag[lang];$("alert").textContent=ALERT[season()][lang];$("h1t").textContent=UI.s1[lang];$("h2t").textContent=UI.s2[lang];
+ $("govt").textContent=UI.gov[lang];extra();$("note").textContent=UI.note[lang];
  $("langs").innerHTML="";
  LANGS.forEach((l,i)=>{const b=document.createElement("button");b.textContent=l[1];b.setAttribute("aria-pressed",i===lang);b.onclick=()=>{lang=i;render()};$("langs").appendChild(b)});
  $("crops").innerHTML="";
- DATA.forEach((d,i)=>{const b=document.createElement("button");b.className="opt crop c"+i;b.innerHTML='<span class="em">'+EM[i]+"</span>"+d.c[lang];b.setAttribute("aria-pressed",i===crop);b.onclick=()=>{crop=i;sym=null;render()};$("crops").appendChild(b)});
+ DATA.forEach((d,i)=>{const b=document.createElement("button");b.className="opt crop c"+i;b.innerHTML='<span class="em">'+EM[i]+"</span>"+d.c[lang]+(SEAS[season()].includes(i)?'<span class="ins">'+INS[lang]+"</span>":"");b.setAttribute("aria-pressed",i===crop);b.onclick=()=>{crop=i;sym=null;render()};$("crops").appendChild(b)});
  $("step2").hidden=crop===null;$("syms").innerHTML="";
  if(crop!==null)DATA[crop].p.forEach((p,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=p.s[lang];b.setAttribute("aria-pressed",i===sym);b.onclick=()=>{sym=i;render();$("res").scrollIntoView({behavior:"smooth"})};$("syms").appendChild(b)});
  $("gov").innerHTML=GOV.map((g,i)=>'<li class="g'+i+'">'+g[lang]+"</li>").join("");
